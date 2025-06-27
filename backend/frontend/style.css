@@ -1,0 +1,15 @@
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background-color: #f0f0f0;
+}
+
+form input, form button {
+  margin: 5px;
+  padding: 8px;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
