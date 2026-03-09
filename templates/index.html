@@ -1,51 +1,84 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-  <meta charset="UTF-8">
-  <title>Baú Musical</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <title>Baú Musical</title>
+
+    <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
-  <h1>Baú de Músicas</h1>
-  <form id="form">
-    <input type="text" id="title" placeholder="Título" required />
-    <input type="text" id="artist" placeholder="Artista" required />
-    <input type="text" id="album" placeholder="Álbum" required />
+
+<h1>Baú de Músicas 🎵</h1>
+
+<form id="form">
+    <input type="text" id="title" placeholder="Título" required>
+    <input type="text" id="artist" placeholder="Artista" required>
+    <input type="text" id="album" placeholder="Álbum" required>
     <button type="submit">Adicionar</button>
-  </form>
-  <ul id="song-list"></ul>
+</form>
 
-  <script>
-    async function loadSongs() {
-      const res = await fetch('http://localhost:8000/songs/');
-      const songs = await res.json();
-      const list = document.getElementById("song-list");
-      list.innerHTML = "";
-      songs.forEach(song => {
+<h2>Lista de músicas</h2>
+<ul id="song-list"></ul>
+
+<script>
+
+async function loadSongs() {
+    const res = await fetch("/songs/");
+    const songs = await res.json();
+
+    const list = document.getElementById("song-list");
+    list.innerHTML = "";
+
+    songs.forEach(song => {
         const item = document.createElement("li");
-        item.innerText = `${song.title} - ${song.artist} (${song.album})`;
+
+        item.innerHTML =
+            song.title + " - " +
+            song.artist + " (" +
+            song.album + ") " +
+            `<button onclick="deleteSong(${song.id})">❌</button>`;
+
         list.appendChild(item);
-      });
-    }
+    });
+}
 
-    document.getElementById("form").addEventListener("submit", async e => {
-      e.preventDefault();
-      const title = document.getElementById("title").value;
-      const artist = document.getElementById("artist").value;
-      const album = document.getElementById("album").value;
-
-      await fetch('http://localhost:8000/songs/', {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, artist, album })
-      });
-
-      loadSongs();
+async function deleteSong(id) {
+    await fetch("/songs/" + id, {
+        method: "DELETE"
     });
 
     loadSongs();
-  </script>
+}
+
+document.getElementById("form").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const title = document.getElementById("title").value;
+    const artist = document.getElementById("artist").value;
+    const album = document.getElementById("album").value;
+
+    await fetch("/songs/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            title: title,
+            artist: artist,
+            album: album
+        })
+    });
+
+    document.getElementById("form").reset();
+
+    loadSongs();
+});
+
+loadSongs();
+
+</script>
+
 </body>
 </html>
-
-
